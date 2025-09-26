@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Shortlink Generator</title>
+</head>
+<body>
+  <h2>Buat Shortlink</h2>
+  <form id="form">
+    <input type="url" id="url" placeholder="Masukkan URL asli" required>
+    <input type="text" id="custom" placeholder="Custom (opsional)">
+    <button type="submit">Generate</button>
+  </form>
+  <p id="result"></p>
+
+  <script>
+    const form = document.getElementById("form");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = document.getElementById("url").value;
+      const custom = document.getElementById("custom").value;
+
+      const res = await fetch("/api/shorten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, custom })
+      });
+      const data = await res.json();
+
+      document.getElementById("result").innerHTML =
+        data.short
+          ? `<a href="https://${data.short}" target="_blank">${data.short}</a>`
+          : "Error: " + data.error;
+    });
+  </script>
+</body>
+</html>
